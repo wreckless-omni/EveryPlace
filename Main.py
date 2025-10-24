@@ -1,7 +1,8 @@
-from tkinter import *
+#from tkinter import *
 import tkinter as tk
-from tkinter import colorchooser
-from ttkbootstrap.dialogs.dialogs import FontDialog
+from tkinter import colorchooser, font
+from tkinter.constants import SEL_FIRST
+
 from Audio_Methods import *
 
 
@@ -11,24 +12,160 @@ root.title("EveryPlace")
 root.config(bg="black")
 root.geometry("800x600")
 
-# fix font color overwrite write code to make a sound files folder and to write to that folder.
-# also figure out how color pciker works as well as find a way to combine it with the font picker
-# break functions/sections out into their own files
+# write code to make a sound files folder and to write to that folder.
+#make the font selections persist until toggled off
+#look into saving notes/files locally then to the cloud
+# break functions/sections out into their own file
+
+
 
 #color picker
 def pick_color():
-    color_code = colorchooser.askcolor(title="Choose color")
-    if color_code[1]:  # If a color was selected
-        text_entry.config(fg=color_code[1])
+   color_info = colorchooser.askcolor(title="Select Text Color")
+   if color_info[1]:  # Check if a color was selected (hex_color_string is not None)
+       hex_color = color_info[1]
 
-#font picker
-def open_font():
-    #Define font dialog
-    fd = FontDialog()
-    # show the box
-    fd.show()
-    #
-    text_entry.config(font=fd.result)
+       # Get the currently selected text range
+       try:
+           start_index = text_entry.index(tk.SEL_FIRST)
+           end_index = text_entry.index(tk.SEL_LAST)
+
+           # Create a unique tag name or use a generic one
+           color_tag = f"selected_color_tag{pick_color.tag_counter}"
+           pick_color.tag_counter+=1
+           text_entry.tag_config(color_tag, foreground=hex_color)
+
+           # Apply the tag to the selected text
+           text_entry.tag_add(color_tag, start_index, end_index)
+
+           # Optionally, remove the default selection highlight
+           text_entry.tag_remove("sel", "1.0", tk.END)
+       except tk.TclError:
+           # No text is selected
+           pass
+
+pick_color.tag_counter = 0 # Initialize counter for unique tags
+
+
+#font formatting
+def bold_text():
+    try:
+        # removal statements
+        if "bold_tag" in text_entry.tag_names(SEL_FIRST):
+            text_entry.tag_remove("bold_tag", tk.SEL_FIRST, tk.SEL_LAST)
+
+        elif "bold_italic_tag" in text_entry.tag_names(SEL_FIRST):
+            text_entry.tag_remove("bold_italic_tag", tk.SEL_FIRST, tk.SEL_LAST)
+            text_entry.tag_add("italic_tag", tk.SEL_FIRST, tk.SEL_LAST)
+
+        elif "bold_size_tag" in text_entry.tag_names(SEL_FIRST):
+            text_entry.tag_remove("bold_size_tag", tk.SEL_FIRST, tk.SEL_LAST)
+            text_entry.tag_add("size_tag", tk.SEL_FIRST, tk.SEL_LAST)
+
+        elif "bold_italic_size_tag" in text_entry.tag_names(SEL_FIRST):
+            text_entry.tag_remove("bold_italic_size_tag", tk.SEL_FIRST, tk.SEL_LAST)
+            text_entry.tag_add("italic_size_tag", tk.SEL_FIRST, tk.SEL_LAST)
+
+        #  additive statements
+        elif "italic_tag" in text_entry.tag_names(SEL_FIRST):
+            text_entry.tag_remove("bold_tag", tk.SEL_FIRST, tk.SEL_LAST)
+            text_entry.tag_add("bold_italic_tag", tk.SEL_FIRST, tk.SEL_LAST)
+
+        elif "size_tag" in text_entry.tag_names(SEL_FIRST):
+            text_entry.tag_remove("size_tag", tk.SEL_FIRST, tk.SEL_LAST)
+            text_entry.tag_add("bold_size_tag", tk.SEL_FIRST, tk.SEL_LAST)
+
+        elif "italic_size_tag" in text_entry.tag_names(SEL_FIRST):
+            text_entry.tag_remove("italic_size_tag", tk.SEL_FIRST, tk.SEL_LAST)
+            text_entry.tag_add("bold_italic_size_tag", tk.SEL_FIRST, tk.SEL_LAST)
+
+        # Apply the new 'bold_tag' to the current selection
+        else: text_entry.tag_add("bold_tag", tk.SEL_FIRST, tk.SEL_LAST)
+    except tk.TclError:
+        # No text selected
+        pass
+
+
+def ital_text():
+    try:
+
+        #removal statements
+        if "italic_tag" in text_entry.tag_names(SEL_FIRST):
+            text_entry.tag_remove("italic_tag", tk.SEL_FIRST, tk.SEL_LAST)
+
+        elif "bold_italic_tag" in text_entry.tag_names(SEL_FIRST):
+            text_entry.tag_remove("bold_italic_tag", tk.SEL_FIRST, tk.SEL_LAST)
+            text_entry.tag_add("bold_tag", tk.SEL_FIRST, tk.SEL_LAST)
+
+        elif "italic_size_tag" in text_entry.tag_names(SEL_FIRST):
+            text_entry.tag_remove("italic_size_tag", tk.SEL_FIRST, tk.SEL_LAST)
+            text_entry.tag_add("size_tag", tk.SEL_FIRST, tk.SEL_LAST)
+
+        elif "bold_italic_size_tag" in text_entry.tag_names(SEL_FIRST):
+            text_entry.tag_remove("bold_italic_size_tag", tk.SEL_FIRST, tk.SEL_LAST)
+            text_entry.tag_add("bold_size_tag", tk.SEL_FIRST, tk.SEL_LAST)
+
+        #additive statements
+        elif "bold_tag" in text_entry.tag_names(SEL_FIRST):
+            text_entry.tag_remove("italic_tag", tk.SEL_FIRST, tk.SEL_LAST)
+            text_entry.tag_add("bold_italic_tag", tk.SEL_FIRST, tk.SEL_LAST)
+
+        elif "size_tag" in text_entry.tag_names(SEL_FIRST):
+            text_entry.tag_remove("size_tag", tk.SEL_FIRST, tk.SEL_LAST)
+            text_entry.tag_add("italic_size_tag", tk.SEL_FIRST, tk.SEL_LAST)
+
+        elif "bold_size_tag" in text_entry.tag_names(SEL_FIRST):
+            text_entry.tag_remove("bold_size_tag", tk.SEL_FIRST, tk.SEL_LAST)
+            text_entry.tag_add("bold_italic_size_tag", tk.SEL_FIRST, tk.SEL_LAST)
+        # Apply the new 'italic_tag' to the current selection
+        else:
+            text_entry.tag_add("italic_tag", tk.SEL_FIRST, tk.SEL_LAST)
+    except tk.TclError:
+        # No text selected
+        pass
+
+def size_text():
+    try:
+        #removal statements
+        if "size_tag" in text_entry.tag_names(SEL_FIRST):
+            text_entry.tag_remove("size_tag", tk.SEL_FIRST, tk.SEL_LAST)
+           # text_entry.tag_add("default_tag", tk.SEL_FIRST, tk.SEL_LAST)
+
+        elif "bold_size_tag" in text_entry.tag_names(SEL_FIRST):
+            text_entry.tag_remove("bold_size_tag", tk.SEL_FIRST, tk.SEL_LAST)
+            text_entry.tag_add("bold_tag", tk.SEL_FIRST, tk.SEL_LAST)
+
+        elif "italic_size_tag" in text_entry.tag_names(SEL_FIRST):
+            text_entry.tag_remove("italic_size_tag", tk.SEL_FIRST, tk.SEL_LAST)
+            text_entry.tag_add("italic_tag", tk.SEL_FIRST, tk.SEL_LAST)
+
+        elif "bold_italic_size_tag" in text_entry.tag_names(SEL_FIRST):
+            text_entry.tag_remove("bold_italic_size_tag", tk.SEL_FIRST, tk.SEL_LAST)
+            text_entry.tag_add("bold_italic_tag", tk.SEL_FIRST, tk.SEL_LAST)
+
+        #additive statements
+        elif "bold_tag" in text_entry.tag_names(SEL_FIRST):
+            text_entry.tag_remove("bold_tag", tk.SEL_FIRST, tk.SEL_LAST)
+            text_entry.tag_add("bold_size_tag", tk.SEL_FIRST, tk.SEL_LAST)
+
+        elif "italic_tag" in text_entry.tag_names(SEL_FIRST):
+            text_entry.tag_remove("italic_tag", tk.SEL_FIRST, tk.SEL_LAST)
+            text_entry.tag_add("italic_size_tag", tk.SEL_FIRST, tk.SEL_LAST)
+
+        elif "bold_italic_tag" in text_entry.tag_names(SEL_FIRST):
+            text_entry.tag_remove("bold_italic_tag", tk.SEL_FIRST, tk.SEL_LAST)
+            text_entry.tag_add("bold_italic_size_tag", tk.SEL_FIRST, tk.SEL_LAST)
+
+        # Apply the new 'bold_tag' to the current selection
+        else:
+            text_entry.tag_add("size_tag", tk.SEL_FIRST, tk.SEL_LAST)
+    except tk.TclError:
+        # No text selected
+        pass
+
+def add_note():
+    new_note_module = tk.Button(selection_frame, width=25, height=5, text= "new note module")
+    new_note_module.pack(side="top", padx=5, pady=5)
 
 #audio Recorder
 def record_file():
@@ -48,8 +185,8 @@ tool_bar.columnconfigure(0, weight=1)
 
 
 #file menu buttons
-file_menu = Menu(top_bar, tearoff=0)
-file = Menu(top_bar, tearoff = 0)
+file_menu = tk.Menu(top_bar, tearoff=0)
+file = tk.Menu(top_bar, tearoff = 0)
 top_bar.add_cascade(label ='File',menu = file)
 file.add_command(label ='New File', command = None)
 file.add_command(label ='Open...', command = None)
@@ -60,33 +197,54 @@ file.add_command(label ='Exit', command = root.destroy)
 
 #tool menu buttons++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 #Record Button
-button1 = tk.Button(tool_bar, width="7",height="1",bg="red",text="record", command= record_file)
-button1.grid(row = 0,column = 0,padx=10, pady=2, sticky=tk.E)
+record_button = tk.Button(tool_bar, width="7",height="1",bg="red",text="record", command= record_file)
+record_button.grid(row = 0,column = 0,padx=10, pady=2, sticky=tk.E)
 
-#font chooser button
-font_button = tk.Button(tool_bar, width="7",height="1",text="font", command= open_font)
-font_button.grid(row = 0,column=1,padx=10, pady=2, sticky=tk.E)
+#font  buttons
+bold_button = tk.Button(tool_bar, width="7",height="1",text="B", command= bold_text)
+bold_button.grid(row = 0,column=1,padx=10, pady=2, sticky=tk.E)
+
+ital_button = tk.Button(tool_bar, width="7",height="1",text="I", command= ital_text)
+ital_button.grid(row = 0,column=2,padx=10, pady=2, sticky=tk.E)
+
+size_button = tk.Button(tool_bar, width="7",height="1",text="Ss", command= size_text)
+size_button.grid(row = 0,column=3,padx=10, pady=2, sticky=tk.E)
 
 color_button = tk.Button(tool_bar, text="Pick Color", command=pick_color)
-color_button.grid(row = 0,column=2,padx=10, pady=2, sticky=tk.E)
+color_button.grid(row = 0,column=4,padx=10, pady=2, sticky=tk.E)
 
 #sidebar++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 selection_frame = tk.Frame(root, width=200,height=200, bg="gray15")
 selection_frame.pack(padx=5, pady=5,side="left", fill="y")
 
 #add note button
-add_note_button = Button(selection_frame, bg = "DeepSkyBlue2",text="Add Note", command = None)
+add_note_button = tk.Button(selection_frame, bg = "DeepSkyBlue2",text="Add Note", command = add_note)
 add_note_button.pack(side="top", padx=5, pady=5)
 
 
 #note button
-note_module = Button(selection_frame, width=25, height=5, text = '1')
+note_module = tk.Button(selection_frame, width=25, height=5, text = '1')
 note_module.pack(side="top", padx=5, pady=5)
 
 #text entry------------------------------------------------------------------------------------------------------------
-text_entry = Text(root, bg = "gray30",fg= "white",width=600, height=800 )
+text_entry = tk.Text(root,font=("Helvetica",12), bg = "gray30",fg= "white",width=600, height=800 )
 text_entry.pack(side="top", padx=5, pady=5)
 
-#display menu bar
-#root.config(menu = top_bar)
+text_entry.tag_config("bold_tag", font=("Helvetica", 12, "bold"))
+text_entry.tag_config("italic_tag", font=("Helvetica", 12, "italic"))
+text_entry.tag_config("size_tag", font=("Helvetica", 20))
+text_entry.tag_config("bold_italic_tag", font=("Helvetica", 12, "bold italic"))
+text_entry.tag_config("italic_size_tag", font=("Helvetica", 20, "italic"))
+text_entry.tag_config("bold_size_tag", font=("Helvetica", 20, "bold"))
+text_entry.tag_config("bold_italic_size_tag", font=("Helvetica", 20, "bold italic"))
+text_entry.tag_config("default_tag", font=("Helvetica", 12))
+
+
+
+
+
+
+
+
+
 root.mainloop()
