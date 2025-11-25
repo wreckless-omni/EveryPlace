@@ -4,7 +4,7 @@ from datetime import datetime
 
 
 
-class RecordingMethods:
+class Recording_Methods:
     def recording (self):
 
         now = datetime.now()
